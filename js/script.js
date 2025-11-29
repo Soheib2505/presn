@@ -114,47 +114,58 @@
     document.body.classList.add('loaded');
   });
 
-  // Simple fullscreen toggle with F12
-  let isFullscreen = false;
+  // Image maximization only (F12)
+  let isImageMaximized = false;
+  let imageOverlay = null;
 
-  function toggleFullscreen() {
-    if (!isFullscreen) {
-      // Enter fullscreen
-      document.documentElement.requestFullscreen().then(() => {
-        document.body.classList.add('presentation-mode');
-        isFullscreen = true;
-      }).catch(() => {
-        // Fallback if fullscreen fails
-        document.body.classList.add('presentation-mode');
-        isFullscreen = true;
-      });
-    } else {
-      // Exit fullscreen
-      if (document.fullscreenElement) {
-        document.exitFullscreen();
+  function maximizeImage() {
+    const currentSlide = slides[current - 1];
+    const img = currentSlide.querySelector('.slide-img');
+    
+    if (img && img.src && !isImageMaximized) {
+      // Create overlay
+      imageOverlay = document.createElement('div');
+      imageOverlay.className = 'image-overlay';
+      imageOverlay.innerHTML = `
+        <img src="${img.src}" class="maximized-image" alt="Maximized Image">
+        <div class="image-close-hint">Press F12 or ESC to close</div>
+      `;
+      document.body.appendChild(imageOverlay);
+      
+      setTimeout(() => imageOverlay.classList.add('active'), 10);
+      isImageMaximized = true;
+    } else if (isImageMaximized) {
+      // Close maximized image
+      if (imageOverlay) {
+        imageOverlay.classList.remove('active');
+        setTimeout(() => {
+          if (imageOverlay && imageOverlay.parentNode) {
+            imageOverlay.parentNode.removeChild(imageOverlay);
+          }
+          imageOverlay = null;
+          isImageMaximized = false;
+        }, 300);
       }
-      document.body.classList.remove('presentation-mode');
-      isFullscreen = false;
     }
   }
 
-  // F12 key handler
+  // Key handlers - Only F12 for images
   document.addEventListener('keydown', (e) => {
     if (e.key === 'F12') {
       e.preventDefault();
-      toggleFullscreen();
+      e.stopPropagation();
+      maximizeImage();
     }
-    if (e.key === 'Escape' && isFullscreen) {
-      document.body.classList.remove('presentation-mode');
-      isFullscreen = false;
+    if (e.key === 'Escape' && isImageMaximized) {
+      e.preventDefault();
+      maximizeImage(); // Close image
     }
   });
 
-  // Handle fullscreen exit
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && isFullscreen) {
-      document.body.classList.remove('presentation-mode');
-      isFullscreen = false;
+  // Click to close maximized image
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('image-overlay') && isImageMaximized) {
+      maximizeImage();
     }
   });
 

@@ -673,23 +673,46 @@ body {
   }
 }
 
-/* Simple but effective presentation mode */
+/* Aggressive presentation mode - force fullscreen appearance */
 body.presentation-mode {
   background: white !important;
   overflow: hidden !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 999999 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.presentation-mode .presentation {
+  width: 100vw !important;
+  height: 100vh !important;
+  position: relative !important;
 }
 
 body.presentation-mode .slide {
   width: 100vw !important;
   height: 100vh !important;
-  padding: 80px !important;
+  padding: 60px !important;
   background: white !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body.presentation-mode .slide-bg {
+  display: none !important;
 }
 
 body.presentation-mode .slide-header h2 {
   font-size: 4em !important;
   text-align: center !important;
   color: #667eea !important;
+  margin-bottom: 40px !important;
 }
 
 body.presentation-mode .col-text {
@@ -700,4 +723,55 @@ body.presentation-mode .col-text {
 body.presentation-mode .slide-img {
   max-height: 70vh !important;
   width: auto !important;
+}
+
+/* Image maximization overlay */
+.image-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.image-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.maximized-image {
+  max-width: 95vw;
+  max-height: 95vh;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  transition: transform 0.3s ease;
+  cursor: default;
+}
+
+.maximized-image:hover {
+  transform: scale(1.02);
+}
+
+.image-close-hint {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  color: white;
+  font-size: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 12px 24px;
+  border-radius: 25px;
+  font-weight: 500;
+  pointer-events: none;
+  opacity: 0.9;
 }
